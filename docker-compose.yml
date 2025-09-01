@@ -1,0 +1,15 @@
+services:
+  mysql-service:
+    image: mysql:8.0
+    ports:
+      - "3312:3306" # 원하는대로 포트 포워딩
+    environment:
+      MYSQL_ROOT_PASSWORD: 1234 # MySQL 8.0에서는 보안상 root 비밀번호 필수 설정
+    volumes:
+      - mysql-data:/var/lib/mysql
+    command:
+      - --lower_case_table_names=1 # 테이블명 대소문자 구분 안함 (macOS 호환성)
+      - --default-authentication-plugin=mysql_native_password # MySQL 8.0 기본인 caching_sha2_password 대신 구버전 클라이언트와 호환되는 mysql_native_password 사용
+
+volumes:
+  mysql-data:
