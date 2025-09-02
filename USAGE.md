@@ -18,16 +18,47 @@ brew install --cask mysqlworkbench
 brew install docker
 ```
 
-### 2. 로컬 MySQL 실행
+### 2. 환경변수 설정 (중요!)
+트리거/뷰 DEFINER 문제 해결을 위해 개발 DB와 동일한 계정을 사용하세요:
+
 ```bash
-# 프로젝트 디렉토리에서 실행
+# 환경변수 설정 (개발 DB 계정과 동일하게!)
+export LOCAL_DB_USER=your_dev_user     # 개발 DB 사용자명
+export LOCAL_DB_PASSWORD=your_password # 원하는 로컬 비밀번호
+export LOCAL_DB_PORT=3312              # 원하는 로컬 포트 (기본값: 3312)
+
+# 영구 설정하려면 shell 설정 파일에 추가
+echo "export LOCAL_DB_USER=your_dev_user" >> ~/.zshrc
+echo "export LOCAL_DB_PASSWORD=your_password" >> ~/.zshrc
+echo "export LOCAL_DB_PORT=3312" >> ~/.zshrc
+source ~/.zshrc
+```
+
+**환경변수를 설정하는 이유:**
+- 트리거/뷰의 DEFINER가 개발 DB 계정으로 설정되어 있기 때문
+- docker-compose.yml과 auto-dump 스크립트가 동일한 계정 사용
+- 사용자명/비밀번호를 한 곳에서만 관리
+
+### 3. 로컬 MySQL 실행
+```bash
+# 환경변수 설정 후 실행 (중요!)
 docker compose up -d
 
 # 실행 확인
 docker compose ps
 ```
 
-### 3. 개발 서버 연결 정보 준비
+**MySQL 완전 초기화**
+로컬 MySQL을 완전히 초기화하고 싶다면:
+```bash
+# MySQL 컨테이너와 볼륨 완전 삭제
+docker compose down -v
+
+# 환경변수가 설정된 상태에서 다시 실행
+docker compose up -d
+```
+
+### 4. 개발 서버 연결 정보 준비
 개발 서버의 MySQL 연결 정보를 미리 준비해두세요:
 - 호스트명 (예: dev-mysql.company.com)
 - 포트번호 (보통 3306)
